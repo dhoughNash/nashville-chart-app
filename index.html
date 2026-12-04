@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="/pw-reset.js" data-app="Nashville Chart Book" data-key="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlkeHJpeXdwa2tkcHR3Y3VxYWFqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1Njc5NjYsImV4cCI6MjA5NDE0Mzk2Nn0.SYACMatBKKEZV0Wo3rJ6iPSzt0E14qXjT2DieUsG9Zk"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nashville Chart Book</title>
 <link rel="icon" type="image/png" href="/img/favicon.png">
@@ -1917,7 +1918,7 @@
         <div class="help-num">7</div>
         <div>
           <h3>Save it</h3>
-          <p>Tap <b>Done Editing</b>, then <b>Save to Library</b>. Your charts live in the <b>Library</b> tab, and they back up to Google Drive when you're signed in. Need a copy for the band? Tap <b>Print / Save PDF</b>.</p>
+          <p>Tap <b>Done Editing</b>, then <b>Save to Library</b>. Your charts live in the <b>Library</b> tab, saved in this browser. To back them up, tap <b>Connect Google Drive</b> in the Library or the account menu. Signing in to Chart Book alone doesn't back them up. Need a copy for the band? Tap <b>Print / Save PDF</b>.</p>
           <div class="help-shots"><img src="help/07-save.png" alt="Library" loading="lazy"></div>
         </div>
       </div>
@@ -3143,6 +3144,7 @@ function renderLoginView(prefillMode) {
           <div class="field">
             <label for="loginPassword">Password</label>
             <input type="password" id="loginPassword" placeholder="••••••••">
+            <a href="#" id="loginForgot" style="display:block;text-align:right;margin-top:6px;font-size:13px;color:inherit">Forgot password?</a>
           </div>
           <label class="terms-check" id="authTermsWrap" hidden>
             <input type="checkbox" id="authTermsCheck">
@@ -3201,7 +3203,7 @@ function renderLoginView(prefillMode) {
 
   function applyMode(newMode, keepError) {
     mode = newMode;
-    subtitleEl.textContent = mode === 'signup' ? 'Create your account' : 'Sign in to continue';
+    subtitleEl.textContent = mode === 'signup' ? 'Create your account. You get 1 free chart, and a chart that fails doesn\'t count.' : 'Sign in to continue';
     if (!submitBtn.disabled) submitBtn.textContent = MAIN_LABEL[mode];
     if (mode === 'signup') {
       newHereTitle.textContent = 'Already have an account?';
@@ -3210,14 +3212,20 @@ function renderLoginView(prefillMode) {
       newHereBtn.classList.add('alt');
     } else {
       newHereTitle.textContent = 'New here?';
-      newHereText.textContent = 'Create a free account to get started.';
+      newHereText.textContent = 'Create a free account and get 1 free chart.';
       newHereBtn.textContent = 'Create Free Account';
       newHereBtn.classList.remove('alt');
     }
     document.getElementById('authTermsWrap').hidden = (mode !== 'signup');
+    document.getElementById('loginForgot').style.display = mode === 'signup' ? 'none' : 'block';
     if (!keepError) errorMsg.style.display = 'none';
   }
   applyMode(mode);
+
+  document.getElementById('loginForgot').addEventListener('click', (e) => {
+    e.preventDefault();
+    MBReset.request(emailInput.value.trim());
+  });
 
   newHereBtn.addEventListener('click', () => {
     applyMode(mode === 'signup' ? 'signin' : 'signup');
@@ -3434,9 +3442,12 @@ async function renderLibraryView() {
           </div>
         </div>
       </div>
+      ${driveSignedIn ? '' : '<div class="managed-banner" id="localOnlyNotice">Your charts are saved on this device only. <button class="shell-btn secondary" id="libDriveBtn" style="margin-left:8px">Connect Google Drive</button></div>'}
       <div id="libraryContent"></div>
     </div>
   `;
+  const libDriveBtn = document.getElementById('libDriveBtn');
+  if (libDriveBtn) libDriveBtn.addEventListener('click', signInWithGoogle);
   document.getElementById('librarySortField').addEventListener('change', (e) => {
     librarySortField = e.target.value;
     renderLibraryView();
@@ -3527,7 +3538,7 @@ async function renderUploadView() {
   // everything's fine (subscribed or trial available), just let them use
   // the drop zone without narrating it.
   const managedBannerHtml = eligibility.eligible
-    ? ''
+    ? (useManagedMode && eligibility.mode === 'trial' ? '<div class="managed-banner">You have 1 free chart. A chart that fails doesn\'t count.</div>' : '')
     : `<div class="managed-banner managed-banner-off">No active plan, no single charts left, and your free trial is used. <a href="#" id="goToPlansLink">Subscribe or buy a single chart</a>, or use your own Music AI key below.</div>`;
 
   viewContainer.innerHTML = `
