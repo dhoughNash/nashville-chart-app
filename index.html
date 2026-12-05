@@ -3160,6 +3160,8 @@ function renderLoginView(prefillMode) {
             <div class="newhere-text" id="newHereText"></div>
             <button type="button" class="newhere-btn" id="newHereBtn"></button>
           </div>
+          <div id="loginLegalNote" style="margin-top:16px;text-align:center;font-size:12px;line-height:1.6;color:var(--shell-text-dim);">By signing in you agree to our <a href="/terms.html" target="_blank" rel="noopener" style="color:var(--brass);">Terms of Service</a> and <a href="/privacy.html" target="_blank" rel="noopener" style="color:var(--brass);">Privacy Policy</a>.</div>
+          <div style="margin-top:10px;text-align:center;font-size:13px;"><a href="/faq.html" target="_blank" rel="noopener" style="color:var(--brass);">FAQ</a></div>
         </div>
         <div class="check-inbox" id="checkInboxPanel" hidden>
           <div class="check-inbox-title">Check your inbox</div>
@@ -3218,6 +3220,7 @@ function renderLoginView(prefillMode) {
       newHereBtn.classList.remove('alt');
     }
     document.getElementById('authTermsWrap').hidden = (mode !== 'signup');
+    document.getElementById('loginLegalNote').hidden = (mode === 'signup');
     document.getElementById('loginForgot').style.display = mode === 'signup' ? 'none' : 'block';
     if (!keepError) errorMsg.style.display = 'none';
   }
